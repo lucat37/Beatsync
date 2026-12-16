@@ -1,0 +1,42 @@
+# Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Runtime libraries & media (수록곡/영상은 배포에서 제외)
+library/
+videos/
+results/
+
+# Downloaded models & generated LAN HTTPS certs (실행 시 자동 다운로드/생성)
+models/*.tflite
+models/*.xml
+models/*.onnx
+models/certs/
+models/stt_settings.json
+models/pose_settings.json
+models/*.task
+models/*.pt
+
+# Large or copyrighted media files anywhere
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
