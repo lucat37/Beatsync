@@ -1,0 +1,14 @@
+# BeatSync base dependencies (Windows / Linux)
+flask>=3.0.0
+waitress>=3.0.0
+numpy>=1.26.0
+opencv-python>=4.9.0
+tensorflow>=2.16.0
+imageio-ffmpeg>=0.4.9
+cryptography>=42.0.0
+mediapipe>=0.10.14
+hypercorn>=0.17.3
+asgiref>=3.8.1
+ultralytics>=8.3.0
+rtmlib>=0.0.13
+onnxruntime-gpu>=1.19.0,<1.24.0

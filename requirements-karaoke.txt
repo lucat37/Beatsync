@@ -1,0 +1,7 @@
+# Prepared songs: install with bash setup_rpi.sh --karaoke.
+librosa>=0.10.2
+scipy
+soundfile
+rapidfuzz
+faster-whisper
+mutagen

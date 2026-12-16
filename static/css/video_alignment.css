@@ -1,0 +1,156 @@
+.upload-sync-dialog {
+  width: min(960px, calc(100vw - 28px));
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.upload-sync-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.upload-sync-head h2 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+}
+
+.upload-sync-guide,
+.upload-sync-status {
+  color: var(--muted);
+  margin: 8px 0 14px;
+}
+
+.upload-sync-guide strong {
+  color: var(--ink);
+}
+
+.upload-sync-methods, .upload-sync-options, .upload-sync-length {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+.upload-sync-options:empty { display: none; }
+.upload-sync-methods input { accent-color: var(--cyan); }
+.upload-sync-length select {
+  color: var(--ink); background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px;
+}
+.upload-sync-summary { color: var(--cyan); font-variant-numeric: tabular-nums; }
+.upload-sync-options .button { white-space: normal; text-align: left; }
+
+.upload-sync-status {
+  margin: 12px 0;
+  min-height: 1.65em;
+}
+
+.upload-sync-player:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.upload-sync-player button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--cyan);
+}
+
+.upload-sync-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.upload-sync-card {
+  min-width: 0;
+  padding: 12px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.upload-sync-card-title {
+  display: grid;
+  margin-bottom: 8px;
+}
+
+.upload-sync-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.upload-sync-card-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.upload-sync-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 44vh;
+  background-color: #101115;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.upload-sync-start,
+.upload-sync-nudge,
+.upload-sync-controls,
+.upload-sync-controls > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.upload-sync-start {
+  margin-top: 10px;
+}
+
+.upload-sync-start > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.upload-sync-start output {
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.upload-sync-start button {
+  min-height: 36px;
+  padding: 7px 9px;
+}
+
+.upload-sync-controls {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.upload-sync-controls > div {
+  justify-content: flex-end;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 560px) {
+  .upload-sync-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .upload-sync-controls > div {
+    justify-content: flex-start;
+  }
+}

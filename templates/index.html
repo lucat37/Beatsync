@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SyncStage — Play. Sync. Shine.</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d7fa45'/><text x='16' y='24' font-size='22' font-weight='900' text-anchor='middle' fill='%23111216'>S</text></svg>">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/dance.css">
+  <link rel="stylesheet" href="/static/css/karaoke.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <button class="brand" data-action="home" aria-label="SyncStage 홈">
+      <span class="brand-mark">S</span>Sync<span>Stage</span><i>®</i>
+    </button>
+    <nav aria-label="주요 메뉴">
+      <button class="nav-link active" data-action="home">댄스방</button>
+      <button class="nav-link" data-action="karaoke">노래방</button>
+      <button class="nav-link" data-action="results">나의 리플레이<span class="nav-dot" aria-hidden="true"></span></button>
+    </nav>
+    <div class="header-right">
+      <span id="rpi-metrics" class="rpi-metrics" hidden title="라즈베리 파이 CPU 사용량 및 온도"></span>
+      <button class="avatar" data-action="settings" aria-label="영상 및 결과 설정" title="영상 및 결과 설정">J<span>✦</span></button>
+    </div>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <footer class="footer">
+    <span>MOVE TO YOUR OWN RHYTHM.</span>
+    <span>SyncStage <b>✦</b> Dance together. Get better.</span>
+    <span>작은 반복이 완벽한 무대를 만듭니다.</span>
+  </footer>
+
+  <!-- 플레이 가이드 모달 -->
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <div>
+        <span class="eyebrow">HOW TO PLAY · SYNCSTAGE</span>
+        <h2 id="help-title">3단계로 즐기는 댄스방</h2>
+      </div>
+      <button class="icon-btn" data-action="close-help" aria-label="닫기">×</button>
+    </div>
+    <ol class="help-list">
+      <li><b>기준 안무 고르기</b>
+        <p>목록에서 곡 제목이나 가수 이름을 누르면 해당 안무로 1인 아바타 연습에 입장해요. 다른 안무는 ‘내 영상 추가 / 설정’에서 직접 고를 수 있어요.</p>
+      </li>
+      <li><b>스테이지에서 함께 춤추기</b>
+        <p>전신이 잡히면 3초 뒤 기준 안무가 시작돼요. 내 아바타를 보며 끝까지 춤추면 결과가 나와요.</p>
+      </li>
+      <li><b>3초 반복 리플레이로 복습하기</b>
+        <p>결과 화면에서 점수가 낮았던 구간을 누르면 기준 안무와 내 동작을 3초씩 0.5×~1× 속도로 반복해 비교할 수 있어요.</p>
+      </li>
+    </ol>
+    <div class="dialog-actions" style="justify-content:flex-end">
+      <button class="button primary" data-action="close-help">알겠어요 ↗</button>
+    </div>
+  </dialog>
+
+  <!-- 영상 및 AI 분석 설정 모달 -->
+  <dialog id="setup-dialog" aria-labelledby="setup-title">
+    <div class="dialog-head">
+      <div>
+        <span class="eyebrow">INPUT &amp; SYNC SETTINGS</span>
+        <h2 id="setup-title">내 영상 · AI 채점 설정</h2>
+      </div>
+      <button class="icon-btn" data-action="close-dialog" aria-label="닫기">×</button>
+    </div>
+    <p class="dialog-description">기준 안무 영상과 촬영한 영상을 선택하고 시작점을 맞춘 뒤 AI 자동 채점을 실행하세요. 브라우저에서 직접 결과를 볼 수도 있어요.</p>
+    <div class="mode-options" style="margin-bottom:18px" role="group" aria-label="입력 방식 선택">
+      <button type="button" data-action="input-source" data-value="demo" id="dlg-src-demo" class="mode-option active">✦ 저장된 영상 비교</button>
+      <button type="button" data-action="input-source" data-value="camera" id="dlg-src-camera" class="mode-option">◉ 1인 아바타 연습</button>
+    </div>
+    <div class="upload-grid">
+      <label class="upload-box">
+        <span class="upload-icon">↗</span>
+        <strong>기준 안무 영상</strong>
+        <small id="reference-name">MP4 · WebM · MOV</small>
+        <input type="file" id="file-reference" accept="video/*">
+      </label>
+      <label class="upload-box">
+        <span class="upload-icon cyan">P1</span>
+        <strong>플레이어 1 영상</strong>
+        <small id="player1-name">촬영한 영상을 선택하세요</small>
+        <input type="file" id="file-player1" accept="video/*">
+      </label>
+      <label class="upload-box">
+        <span class="upload-icon pink">P2</span>
+        <strong>플레이어 2 영상</strong>
+        <small id="player2-name">2인 결과 비교용 · 선택 사항</small>
+        <input type="file" id="file-player2" accept="video/*">
+      </label>
+    </div>
+    <div class="csv-box">
+      <strong>시작점 맞추기 &amp; AI 자동 채점</strong>
+      <p>기준 안무와 플레이어 1 영상을 연결한 뒤 같은 동작이 시작되는 위치를 맞추고 채점을 실행하세요.</p>
+      <div class="csv-buttons">
+        <button type="button" class="button primary small" id="btn-align" data-action="align-videos" disabled>시작점 맞추기 · 구간 찾기</button>
+        <button type="button" class="button secondary small" id="btn-analyze" data-action="run-analysis">현재 설정으로 바로 채점</button>
+        <label class="mirror-check" title="셀카/전면 카메라로 촬영한 경우 체크하세요">
+          <input type="checkbox" id="chk-mirror" checked> 좌우 반전 보정
+        </label>
+      </div>
+      <p class="file-status" id="alignment-status">기준 영상과 플레이어 1 영상을 선택하면 시작점을 맞출 수 있어요.</p>
+    </div>
+    <div class="csv-box">
+      <strong>관절 CSV 두 개로 안무 비교</strong>
+      <p>영상이 없어도 기준과 내 관절 CSV를 올려 두 아바타를 보고, 같은 안무 구간을 찾을 수 있어요.</p>
+      <button type="button" class="button secondary small" id="btn-csv-align">관절 CSV 두 개 맞추기</button>
+    </div>
+    <div class="csv-box">
+      <strong>기존 분석 결과(CSV) 직접 불러오기</strong>
+      <p>이미 추출된 time_sec, similarity_score CSV 파일이 있다면 바로 불러올 수 있습니다.</p>
+      <div class="csv-buttons">
+        <label class="button secondary small">P1 결과 CSV 선택<input type="file" id="file-csv1" accept=".csv,text/csv"></label>
+        <label class="button secondary small">P2 결과 CSV 선택<input type="file" id="file-csv2" accept=".csv,text/csv"></label>
+      </div>
+      <p class="file-status" id="csv-status">아직 불러온 결과가 없습니다.</p>
+    </div>
+    <p class="privacy-note">영상은 분석을 위해 로컬 서버(localhost)로만 전송되며 외부로 유출되지 않습니다.</p>
+    <div class="dialog-actions">
+      <button class="button ghost" data-action="clear-files">초기화</button>
+      <button class="button primary" data-action="apply-files">적용하기 ↗</button>
+    </div>
+  </dialog>
+
+  <!-- 노래방 채점 결과 다이얼로그 -->
+  <dialog id="karaoke-score-dialog" aria-labelledby="karaoke-score-title">
+    <div class="dialog-head">
+      <div>
+        <span class="eyebrow">VOCAL SCORE REPORT</span>
+        <h2 id="karaoke-score-title">노래방 정밀 채점 결과</h2>
+      </div>
+      <button class="icon-btn" data-action="close-karaoke-modal" aria-label="닫기">×</button>
+    </div>
+    <div class="csv-box" style="text-align:center; margin-top:16px;">
+      <span class="micro-label">TOTAL SCORE</span>
+      <div id="k-res-total" style="font:800 52px/1.1 var(--display); color:var(--lime); margin-top:6px;">0.0<small style="font:500 13px var(--sans); color:var(--muted);"> / 100</small></div>
+      <p id="k-res-delay" class="file-status" style="margin-top:8px !important;">자동 보정된 오디오 딜레이: 0.00초</p>
+    </div>
+    <div class="metric-grid" style="grid-template-columns:repeat(3, 1fr); margin-top:14px;">
+      <div class="metric"><small>음정 (40점)</small><strong id="k-res-pitch" class="lime">0.0<em>점</em></strong><p>옥타브 보정 포함</p></div>
+      <div class="metric"><small>박자 (30점)</small><strong id="k-res-rhythm">0.0<em>점</em></strong><p>±0.25초 허용</p></div>
+      <div class="metric"><small>발음 (30점)</small><strong id="k-res-pron" class="pink">0.0<em>점</em></strong><p>코러스 제외 가사</p></div>
+    </div>
+    <div class="csv-box" style="margin-top:14px;">
+      <strong>AI가 인식한 내 발음</strong>
+      <p id="k-res-text" class="file-status" style="color:var(--ink) !important; max-height:90px; overflow:auto;"></p>
+    </div>
+    <div class="dialog-actions" style="margin-top:18px; gap:10px;">
+      <button type="button" class="button secondary" data-action="karaoke-open-replay">나의 리플레이에서 복습 ↗</button>
+      <button type="button" class="button primary" data-action="close-karaoke-modal">확인 ↗</button>
+    </div>
+  </dialog>
+
+  <audio id="karaoke-inst" preload="auto"></audio>
+  <audio id="karaoke-vocal" preload="auto"></audio>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    fetch('/api/system/hello', { method: 'POST', keepalive: true }).catch(() => {});
+    window.addEventListener('pagehide', () => {
+      try { navigator.sendBeacon('/api/system/bye'); } catch {}
+    });
+  </script>
+  <script type="module">
+    import { createAvatarPractice, drawAvatar, poseAt } from '/static/js/dance/avatar_practice.js';
+    import { decodeUploadedPoses } from '/static/js/dance/uploaded_poses.js';
+    import { createVideoAlignment } from '/static/js/dance/video_alignment.js';
+    import { bootApp } from '/static/js/app.js';
+
+    bootApp({ createAvatarPractice, drawAvatar, poseAt, decodeUploadedPoses, createVideoAlignment });
+    document.querySelector('#btn-csv-align').addEventListener('click', async () => {
+      const { openCsvAlignment } = await import('/static/js/dance/csv_alignment.js');
+      openCsvAlignment();
+    });
+  </script>
+</body>
+
+</html>
